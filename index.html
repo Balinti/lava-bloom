@@ -1,953 +1,717 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-ad-client="ca-pub-4099346100621490">
 <head>
-  <meta charset="UTF-8">
-  <title>Lava Bloom - Free HTML5 Game</title>
-  <meta name="description" content="Play Lava Bloom - Tap to grow your volcanic plant while the screen rotates unpredictably.">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#1a0a00">
-  <link rel="canonical" href="https://balinti.github.io/lava-bloom/">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Lava Bloom - Free HTML5 Game</title>
+<meta name="description" content="Play Lava Bloom - Swipe to rotate a color-locked ring and catch falling lava drops that shrink and grow mid-fall.">
+<meta property="og:title" content="Lava Bloom - Free HTML5 Game">
+<meta property="og:description" content="Tap to reverse. Match the segment. Survive the bloom. Free hyper-casual HTML5 game.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://balinti.github.io/lava-bloom/">
+<meta property="og:image" content="https://balinti.github.io/lava-bloom/preview.png">
+<meta name="theme-color" content="#FF2244">
 
-  <!-- Open Graph -->
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Lava Bloom - Free HTML5 Game">
-  <meta property="og:description" content="Play Lava Bloom - Tap to grow your volcanic plant while the screen rotates unpredictably.">
-  <meta property="og:url" content="https://balinti.github.io/lava-bloom/">
-  <meta property="og:image" content="https://balinti.github.io/lava-bloom/og-image.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4099346100621490" crossorigin="anonymous"></script>
 
-  <!-- Twitter Card -->
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Lava Bloom - Free HTML5 Game">
-  <meta name="twitter:description" content="Play Lava Bloom - Tap to grow your volcanic plant while the screen rotates unpredictably.">
-  <meta name="twitter:image" content="https://balinti.github.io/lava-bloom/og-image.png">
-
-  <!-- AdSense -->
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4099346100621490" crossorigin="anonymous"></script>
-
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      width: 100%; height: 100%;
-      background: #0d0500;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
-      font-family: 'Segoe UI', system-ui, sans-serif;
-      overflow-x: hidden;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-    }
-    #wrap {
-      position: relative;
-      width: min(420px, 100vw);
-      height: min(750px, 100vh);
-      flex-shrink: 0;
-      overflow: hidden;
-      background: radial-gradient(ellipse at 50% 110%, #3d1200 0%, #1a0800 45%, #0d0300 100%);
-      border-radius: 0;
-    }
-    canvas {
-      position: absolute;
-      top: 0; left: 0;
-      width: 100%; height: 100%;
-      display: block;
-    }
-    #overlay {
-      position: absolute;
-      top: 0; left: 0; width: 100%; height: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      pointer-events: none;
-      z-index: 10;
-    }
-    #overlay .panel {
-      text-align: center;
-      pointer-events: none;
-    }
-    .game-title {
-      font-size: 3rem;
-      font-weight: 900;
-      letter-spacing: 2px;
-      background: linear-gradient(180deg, #ffdd55 0%, #ff6600 50%, #cc2200 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      text-shadow: none;
-      line-height: 1.1;
-      margin-bottom: 8px;
-    }
-    .game-subtitle {
-      font-size: 0.85rem;
-      color: #ff9944;
-      letter-spacing: 4px;
-      text-transform: uppercase;
-      margin-bottom: 36px;
-    }
-    .tap-prompt {
-      font-size: 1.1rem;
-      color: #ffcc77;
-      animation: pulseText 1.4s ease-in-out infinite;
-      letter-spacing: 1px;
-    }
-    @keyframes pulseText {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.5; transform: scale(0.97); }
-    }
-    .score-big {
-      font-size: 4.5rem;
-      font-weight: 900;
-      color: #ffdd55;
-      line-height: 1;
-      text-shadow: 0 0 30px #ff6600aa;
-    }
-    .score-label {
-      font-size: 0.75rem;
-      color: #ff9944;
-      letter-spacing: 3px;
-      text-transform: uppercase;
-      margin-bottom: 4px;
-    }
-    .best-row {
-      font-size: 1rem;
-      color: #ff8833;
-      margin-top: 10px;
-      margin-bottom: 8px;
-    }
-    .blooms-row {
-      font-size: 0.9rem;
-      color: #ffaa55;
-      margin-bottom: 28px;
-    }
-    .retry-prompt {
-      font-size: 1rem;
-      color: #ffcc77;
-      animation: pulseText 1.4s ease-in-out infinite;
-      margin-bottom: 16px;
-    }
-    #shareBtn {
-      pointer-events: all;
-      background: linear-gradient(135deg, #ff6600, #cc2200);
-      border: none;
-      color: #fff;
-      font-size: 0.9rem;
-      font-weight: 700;
-      letter-spacing: 1px;
-      padding: 10px 28px;
-      border-radius: 24px;
-      cursor: pointer;
-      box-shadow: 0 4px 18px #ff440066;
-      transition: transform 0.1s, box-shadow 0.1s;
-      margin-top: 4px;
-    }
-    #shareBtn:active { transform: scale(0.95); box-shadow: 0 2px 8px #ff440044; }
-    #shareMsg {
-      font-size: 0.78rem;
-      color: #ffaa77;
-      margin-top: 8px;
-      min-height: 18px;
-    }
-    #hud {
-      position: absolute;
-      top: 14px;
-      left: 0; right: 0;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      padding: 0 18px;
-      pointer-events: none;
-      z-index: 5;
-    }
-    .hud-block {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-    .hud-val {
-      font-size: 1.5rem;
-      font-weight: 800;
-      color: #ffdd55;
-      line-height: 1.1;
-      text-shadow: 0 2px 8px #ff660088;
-    }
-    .hud-lbl {
-      font-size: 0.6rem;
-      color: #ff9944;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-    }
-    #comboHud {
-      font-size: 1rem;
-      font-weight: 800;
-      color: #ff4400;
-      text-shadow: 0 0 12px #ff6600;
-      transition: opacity 0.3s;
-      opacity: 0;
-    }
-    #seoSection {
-      width: min(420px, 100vw);
-      padding: 0 12px;
-      margin-top: 8px;
-    }
-    #seoSection details {
-      border: 1px solid #3d1200;
-      border-radius: 8px;
-      overflow: hidden;
-    }
-    #seoSection summary {
-      background: #1a0800;
-      color: #ff9944;
-      padding: 8px 14px;
-      font-size: 0.78rem;
-      cursor: pointer;
-      list-style: none;
-      user-select: none;
-    }
-    #seoSection summary::-webkit-details-marker { display: none; }
-    #seoSection .seo-body {
-      background: #120600;
-      padding: 12px 14px;
-      color: #cc7733;
-      font-size: 0.75rem;
-      line-height: 1.6;
-    }
-    #seoSection .seo-body h2 {
-      font-size: 0.85rem;
-      color: #ff9944;
-      margin-bottom: 6px;
-    }
-    #seoSection .seo-body p { margin-bottom: 6px; }
-  </style>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'Courier New',monospace}
+body{display:flex;justify-content:center;align-items:flex-start}
+#wrap{position:relative;width:100%;max-width:420px;height:100vh;max-height:750px;display:flex;flex-direction:column;align-items:center;background:#0A0005}
+canvas{display:block;width:100%;touch-action:none;flex:1;min-height:0}
+#adslot{width:100%;min-height:60px;max-height:90px;display:flex;align-items:center;justify-content:center;background:#0A0005}
+</style>
 </head>
 <body>
-  <div id="wrap">
-    <canvas id="gc"></canvas>
-
-    <div id="hud">
-      <div class="hud-block">
-        <span class="hud-lbl">Score</span>
-        <span class="hud-val" id="hudScore">0</span>
-      </div>
-      <div class="hud-block" style="align-items:center;">
-        <span id="comboHud">x1</span>
-      </div>
-      <div class="hud-block" style="align-items:flex-end;">
-        <span class="hud-lbl">Best</span>
-        <span class="hud-val" id="hudBest">0</span>
-      </div>
-    </div>
-
-    <div id="overlay">
-      <!-- Start panel -->
-      <div class="panel" id="startPanel">
-        <div class="game-title">LAVA<br>BLOOM</div>
-        <div class="game-subtitle">Pulse &amp; Bloom</div>
-        <div class="tap-prompt">Tap to Start</div>
-      </div>
-
-      <!-- Gameover panel -->
-      <div class="panel" id="gameoverPanel" style="display:none;">
-        <div class="score-label">Your Score</div>
-        <div class="score-big" id="goScore">0</div>
-        <div class="best-row" id="goBest">Best: 0</div>
-        <div class="blooms-row" id="goBlooms">Blooms: 0</div>
-        <div class="retry-prompt">Tap anywhere to retry</div>
-        <button id="shareBtn">&#127381; Share Score</button>
-        <div id="shareMsg"></div>
-      </div>
-    </div>
-  </div>
-
-  <div id="seoSection">
-    <details>
-      <summary>About Lava Bloom &#9660;</summary>
-      <div class="seo-body">
-        <h2>What is Lava Bloom?</h2>
-        <p>Lava Bloom is a free hyper-casual HTML5 browser game. Grow your volcanic plant by tapping at precisely the right moment — avoid the sweeping lava bands and hit the Bloom Rings for huge combo bonuses.</p>
-        <h2>How to Play</h2>
-        <p>Tap (or press Space/Enter) to pulse your stem upward one segment. Each segment placed safely scores +1 point. Land your stem tip inside a glowing Bloom Ring for big bonus points and a combo multiplier. Miss a ring and your combo resets. Hit a lava band and it's game over.</p>
-        <h2>Tips</h2>
-        <p>Watch the rhythm of the lava waves — they become faster and wider as your score climbs. Consecutive Bloom hits stack your combo multiplier up to 5x. Aim for Bloom Rings to maximize your score!</p>
-      </div>
-    </details>
-  </div>
-
+<div id="wrap">
+  <canvas id="c"></canvas>
+  <div id="adslot"></div>
+</div>
 <script>
-(function() {
 'use strict';
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const wrap = document.getElementById('wrap');
 
-// ── Constants ──────────────────────────────────────────────────────────────
-const BEST_KEY      = 'lavabloom_best';
-const SEG_STEP      = 18;   // px per segment
-const SEG_W         = 14;   // segment width
-const SEG_R         = 5;    // corner radius
-const BASE_MARGIN   = 72;   // bottom safe margin
-const MIN_TAP_DT    = 0.14; // anti-spam interval (s)
-const DT_CAP        = 0.033;
-const HIT_STOP_DUR  = 0.075;
-const SHAKE_BLOOM   = { amp: 6,  dur: 0.12 };
-const SHAKE_DEATH   = { amp: 12, dur: 0.18 };
-const GRAV          = 420;   // particle gravity px/s²
-
-// ── Canvas setup ──────────────────────────────────────────────────────────
-const wrap   = document.getElementById('wrap');
-const canvas = document.getElementById('gc');
-const ctx    = canvas.getContext('2d');
-
+// ── HIGH-DPI SETUP ────────────────────────────────────────────────
 let W, H, DPR;
+let RX, RY, RING_R, RING_W;
+
 function resize() {
-  DPR = Math.min(window.devicePixelRatio || 1, 2);
-  W   = wrap.clientWidth;
-  H   = wrap.clientHeight;
+  DPR = window.devicePixelRatio || 1;
+  const rect = wrap.getBoundingClientRect();
+  W = rect.width;
+  H = canvas.getBoundingClientRect().height || (window.innerHeight - 90);
+  // recompute canvas logical size from its CSS box
+  const cs = getComputedStyle(canvas);
+  const cw = parseFloat(cs.width)  || W;
+  const ch = parseFloat(cs.height) || (window.innerHeight - 90);
+  W = cw; H = ch;
   canvas.width  = W * DPR;
   canvas.height = H * DPR;
-  canvas.style.width  = W + 'px';
-  canvas.style.height = H + 'px';
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  RX     = W / 2;
+  RY     = H * 0.50;
+  RING_R = Math.min(W, H) * 0.27;
+  RING_W = RING_R * 0.22;
 }
-resize();
 window.addEventListener('resize', resize);
+resize();
 
-// ── State ──────────────────────────────────────────────────────────────────
-let state = 'start'; // 'start' | 'playing' | 'gameover'
+// ── CONSTANTS ─────────────────────────────────────────────────────
+const SEG_COLORS = ['#FF2244','#00E5FF','#44FF44','#FFD700','#CC44FF'];
+const SEG_NAMES  = ['CRIMSON','CYAN','LIME','GOLD','VIOLET'];
+const CATCH_ANG  = -Math.PI / 2;   // 12 o'clock
+const MAX_CRACKS = 3;
+const PI2        = Math.PI * 2;
 
-// game vars
-let score, best, combo, blooms;
-let stem;       // [{x,y,hue}]
-let tipY;
-let baseY;
+// ── STATE ─────────────────────────────────────────────────────────
+let state = 'start';
+let score, hiScore, bestChain, sessionBestChain;
+let spinDir, ringAngle, spinSpeed;
+let numSegments;
+let cracks, crackLines;
+let consecutiveBloom;
+let firstRun = true;
+let freeAbsorbs;
 
-// lava bands
-let bands;      // [{y, thickness, omega, phase, amp, sway}]
-let bandCount;
+let drops       = [];
+let dropTimer   = 0;
+let dropInterval= 1.0;
 
-// bloom ring
-let ring;       // null or {y, radius, window, hue, alive}
+let particles   = [];
+let scoreTexts  = [];
 
-// segments since last ring spawn
-let segsSinceRing;
-let nextRingIn;
+let lavaFlood   = 0;
+let deathTimer  = 0;
+let deathSurvivedCracks = 0;
+const DEATH_WAIT = 3.5;
 
-// particles
-let particles; // [{x,y,vx,vy,life,maxLife,hue,sat,lig,r,type}]
+let shakeX = 0, shakeY = 0, shakeMag = 0, shakeFrames = 0;
 
-// timing
-let lastTime = null;
-let timePlaying = 0;
-let tapTimer = 0;
+let ringGhosts = [];
 
-// screen shake
-let shake = { amp: 0, dur: 0, t: 0 };
+let vigT = 0;
+let segFlare = [];
+let newSegFlash = 0, newSegColor = '';
 
-// hit-stop
-let hitStop = 0;
-
-// hue cycling
-let hueBase = 0;
-
-// DOM refs
-const startPanel    = document.getElementById('startPanel');
-const gameoverPanel = document.getElementById('gameoverPanel');
-const hudScore      = document.getElementById('hudScore');
-const hudBest       = document.getElementById('hudBest');
-const comboHud      = document.getElementById('comboHud');
-const goScore       = document.getElementById('goScore');
-const goBest        = document.getElementById('goBest');
-const goBlooms      = document.getElementById('goBlooms');
-const shareBtn      = document.getElementById('shareBtn');
-const shareMsg      = document.getElementById('shareMsg');
-
-// Load best
-best = parseInt(localStorage.getItem(BEST_KEY) || '0', 10);
-
-// ── Difficulty helpers ─────────────────────────────────────────────────────
-function getDifficulty(s, t) {
-  return {
-    omega:     1.2 + 0.02 * s + 0.015 * t,
-    thickness: Math.max(22, 46 - 0.35 * s),
-    ringWin:   Math.max(5,  10 - 0.05 * s),
-    ringRad:   Math.max(22, 44 - 0.25 * s),
-  };
-}
-function comboMult(c) {
-  return Math.min(5, 1 + Math.floor(c / 3));
-}
-function ringInterval(s) {
-  if (s >= 28) return 5;
-  if (s >= 12) return 6;
-  return 7;
+// ── DIFFICULTY ────────────────────────────────────────────────────
+function getDiff(s) {
+  if (s <  10) return {seg:3, spd:0.012, ivl:1.0,  dual:false};
+  if (s <  25) return {seg:3, spd:0.022, ivl:1.0,  dual:false};
+  if (s <  40) return {seg:3, spd:0.034, ivl:1.0,  dual:false};
+  if (s <  60) return {seg:4, spd:0.024, ivl:1.0,  dual:false};
+  if (s <  80) return {seg:4, spd:0.036, ivl:0.67, dual:true};
+  if (s < 100) return {seg:4, spd:0.050, ivl:0.67, dual:true};
+  return            {seg:5, spd:0.050 + Math.random()*0.03, ivl:0.5, dual:true};
 }
 
-// ── Init / Reset ───────────────────────────────────────────────────────────
-function initGame() {
-  score         = 0;
-  combo         = 0;
-  blooms        = 0;
-  timePlaying   = 0;
-  tapTimer      = 0;
-  hitStop       = 0;
-  shake         = { amp: 0, dur: 0, t: 0 };
-  hueBase       = 0;
-  particles     = [];
-  ring          = null;
-  segsSinceRing = 0;
-  nextRingIn    = ringInterval(0);
-
-  baseY = H - BASE_MARGIN;
-
-  // Build initial stem (3 segments)
-  stem = [];
-  const cx = W / 2;
-  for (let i = 0; i < 3; i++) {
-    stem.push({ x: cx, y: baseY - i * SEG_STEP, hue: 100 + i * 15 });
+function applyDiff() {
+  const d = getDiff(score);
+  if (d.seg > numSegments) {
+    numSegments = d.seg;
+    newSegFlash = 2.0;
+    newSegColor = SEG_COLORS[numSegments - 1];
   }
-  tipY = stem[stem.length - 1].y;
-
-  // Bands
-  bandCount = 1;
-  const diff = getDifficulty(0, 0);
-  bands = buildBands(diff);
-
-  updateHUD();
+  spinSpeed    = d.spd;
+  dropInterval = d.ivl;
 }
 
-function buildBands(diff) {
-  const positions = [
-    clamp(baseY - 140, 80, baseY - 120),
-    clamp(baseY - 260, 80, baseY - 120),
-    clamp(baseY - 380, 80, baseY - 120),
-  ];
-  return positions.map((y, i) => ({
-    y,
-    thickness: diff.thickness,
-    omega: diff.omega * (1 + i * 0.15),
-    phase: i * 2.1,
-    amp: 28 + i * 12,
-    sway: 0,
-  }));
+// ── INIT ──────────────────────────────────────────────────────────
+function initGame() {
+  score          = 0;
+  spinDir        = 1;
+  ringAngle      = 0;
+  numSegments    = 3;
+  cracks         = 0;
+  crackLines     = [];
+  consecutiveBloom = 0;
+  drops          = [];
+  particles      = [];
+  scoreTexts     = [];
+  ringGhosts     = [];
+  segFlare       = [0,0,0,0,0];
+  newSegFlash    = 0;
+  lavaFlood      = 0;
+  deathTimer     = 0;
+  shakeFrames    = 0;
+  freeAbsorbs    = firstRun ? 2 : 0;
+  sessionBestChain = 0;
+  applyDiff();
+  dropTimer = dropInterval; // spawn immediately
 }
 
-function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+function loadScores() {
+  hiScore   = parseInt(localStorage.getItem('lbHi')   || '0');
+  bestChain = parseInt(localStorage.getItem('lbChain')|| '0');
+}
 
-// ── Tap / Input ────────────────────────────────────────────────────────────
-let tappedShare = false;
-
-function handleTap(e) {
-  if (e && e.target === shareBtn) return; // let shareBtn handle itself
-  tappedShare = false;
-
+// ── INPUT ─────────────────────────────────────────────────────────
+function handleInput() {
   if (state === 'start') {
     state = 'playing';
     initGame();
-    showPanel(null);
-    return;
-  }
-  if (state === 'gameover') {
+  } else if (state === 'playing') {
+    spinDir *= -1;
+  } else if (state === 'gameover' && deathTimer <= 0) {
+    firstRun = false;
     state = 'playing';
     initGame();
-    showPanel(null);
-    return;
-  }
-  if (state === 'playing') {
-    if (tapTimer < MIN_TAP_DT) return; // anti-spam
-    tapTimer = 0;
-    doGrow();
   }
 }
 
-document.addEventListener('pointerdown', handleTap);
-document.addEventListener('keydown', (e) => {
-  if (e.code === 'Space' || e.code === 'Enter') {
-    e.preventDefault();
-    handleTap(null);
-  }
+canvas.addEventListener('pointerdown', e => { e.preventDefault(); handleInput(); });
+window.addEventListener('keydown', e => {
+  if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); handleInput(); }
 });
 
-shareBtn.addEventListener('pointerdown', (e) => {
-  e.stopPropagation();
-  tappedShare = true;
-  doShare();
-});
-
-// ── Grow logic ─────────────────────────────────────────────────────────────
-function doGrow() {
-  const newY   = tipY - SEG_STEP;
-  const diff   = getDifficulty(score, timePlaying);
-
-  // Refresh band difficulty
-  for (let b of bands) {
-    b.thickness = diff.thickness;
-    b.omega     = diff.omega;
-  }
-
-  // Collision check at tap time
-  const visibleBandCount = score >= 28 ? 3 : score >= 12 ? 2 : 1;
-  for (let i = 0; i < visibleBandCount; i++) {
-    const b    = bands[i];
-    const bTop = b.y - b.thickness / 2;
-    const bBot = b.y + b.thickness / 2;
-    const sTop = newY - SEG_W / 2;
-    const sBot = newY + SEG_W / 2;
-    if (sBot >= bTop && sTop <= bBot) {
-      // DEATH
-      triggerDeath(newY);
-      return;
-    }
-  }
-
-  // Safe — add segment
-  score += 1;
-  segsSinceRing += 1;
-  hueBase += 8;
-  const segHue = hueBase % 360;
-
-  stem.push({ x: W / 2, y: newY, hue: segHue });
-  tipY = newY;
-
-  // Particles: ash puffs
-  spawnParticles('grow', W / 2, newY, segHue);
-
-  // Hit stop (just a tiny freeze)
-  // no hit-stop on normal grow; reserved for bloom
-
-  // Ring logic
-  if (ring && ring.alive) {
-    const dist = Math.abs(newY - ring.y);
-    if (dist <= ring.window) {
-      // BLOOM!
-      triggerBloom(newY, ring);
-    } else if (newY < ring.y - ring.radius) {
-      // Passed ring without hitting
-      ring.alive = false;
-      combo = 0;
-    }
-  }
-
-  // Spawn new ring?
-  if (!ring || !ring.alive) {
-    if (segsSinceRing >= nextRingIn) {
-      spawnRing(diff);
-      segsSinceRing = 0;
-      nextRingIn = ringInterval(score);
-    }
-  }
-
-  // Scroll stem if getting too high (keep tip away from top)
-  const minTipY = 130;
-  if (tipY < minTipY) {
-    const shift = minTipY - tipY;
-    for (let s of stem) s.y += shift;
-    tipY += shift;
-    if (ring && ring.alive) ring.y += shift;
-    for (let b of bands) b.y += shift;
-    baseY += shift;
-  }
-
-  updateHUD();
+// ── SPAWN ─────────────────────────────────────────────────────────
+function spawnDrop(dx) {
+  dx = dx || 0;
+  const si  = Math.floor(Math.random() * numSegments);
+  const spd = H * (0.0026 + score * 0.000015);
+  drops.push({
+    x: RX + dx, y: -20,
+    r: RING_R * 0.115,
+    segIdx: si,
+    color:  SEG_COLORS[si],
+    speed:  Math.min(spd, H * 0.005),
+    bloom:  false, bloomT: 0,
+    done:   false
+  });
 }
 
-function triggerBloom(y, r) {
-  blooms += 1;
-  combo  += 1;
-  const mult    = comboMult(combo);
-  const bonus   = 5 * mult;
-  score += bonus;
-
-  r.alive = false;
-
-  // Hit stop
-  hitStop = HIT_STOP_DUR;
-
-  // Shake
-  shake.amp = SHAKE_BLOOM.amp;
-  shake.dur = SHAKE_BLOOM.dur;
-  shake.t   = 0;
-
-  // Particles: bloom sparks
-  spawnParticles('bloom', W / 2, y, hueBase % 360);
-
-  updateHUD();
+// ── SEGMENT AT ANGLE ──────────────────────────────────────────────
+function segAtAng(ang) {
+  let rel = ((ang - ringAngle) % PI2 + PI2) % PI2;
+  return Math.floor(rel / (PI2 / numSegments)) % numSegments;
 }
 
-function triggerDeath(deathY) {
-  // Particles: death burst
-  spawnParticles('death', W / 2, tipY, hueBase % 360);
-
-  // Shake
-  shake.amp = SHAKE_DEATH.amp;
-  shake.dur = SHAKE_DEATH.dur;
-  shake.t   = 0;
-
-  // Update best
-  if (score > best) {
-    best = score;
-    localStorage.setItem(BEST_KEY, best);
+// ── CATCH LOGIC ───────────────────────────────────────────────────
+function catchDrop(d) {
+  const at = segAtAng(CATCH_ANG);
+  if (at === d.segIdx) {
+    const bloom = d.bloom;
+    const pts   = bloom ? 2 : 1;
+    score += pts;
+    consecutiveBloom = bloom ? consecutiveBloom + 1 : 0;
+    if (consecutiveBloom > sessionBestChain) sessionBestChain = consecutiveBloom;
+    // crack heal: 5 consecutive BLOOM, only before score 80
+    if (bloom && consecutiveBloom > 0 && consecutiveBloom % 5 === 0
+        && cracks > 0 && score < 80) {
+      cracks--;
+      crackLines.pop();
+      healParticles();
+    }
+    segFlare[d.segIdx] = 1.0;
+    applyShake(bloom ? 4 : 2, bloom ? 3 : 2);
+    spawnParticles(d.x, RY - RING_R, d.color, bloom ? 20 : 8, bloom);
+    scoreTexts.push({ x: d.x, y: RY - RING_R - 10, vy: -1.5, life: 1.0, pts, color: d.color });
+    if (score > hiScore) { hiScore = score; localStorage.setItem('lbHi', hiScore); }
+    applyDiff();
+  } else {
+    if (freeAbsorbs > 0) { freeAbsorbs--; return; }
+    consecutiveBloom = 0;
+    addCrack(d);
+    dropShards(d.x, RY - RING_R, d.color);
+    applyShake(6, 8);
+    for (let i = 0; i < numSegments; i++) segFlare[i] = -0.5;
   }
+  d.done = true;
+}
 
+// ── CRACKS ────────────────────────────────────────────────────────
+function addCrack(d) {
+  cracks++;
+  const a  = CATCH_ANG + (Math.random() - 0.5) * 0.9;
+  const r1 = RING_R - RING_W / 2;
+  const r2 = RING_R + RING_W / 2 + 5;
+  crackLines.push({
+    x1: RX + Math.cos(a) * r1, y1: RY + Math.sin(a) * r1,
+    cx: RX + Math.cos(a + 0.18) * RING_R, cy: RY + Math.sin(a + 0.18) * RING_R,
+    x2: RX + Math.cos(a - 0.06) * r2, y2: RY + Math.sin(a - 0.06) * r2
+  });
+  if (cracks >= MAX_CRACKS) shatter();
+}
+
+function shatter() {
   state = 'gameover';
-  showPanel('gameover');
-  updateHUD();
-}
-
-function spawnRing(diff) {
-  ring = {
-    y:      clamp(tipY - SEG_STEP * 3, 90, baseY - 90),
-    radius: diff.ringRad,
-    window: diff.ringWin,
-    hue:    (hueBase + 60) % 360,
-    alive:  true,
-  };
-}
-
-// ── Particles ──────────────────────────────────────────────────────────────
-function spawnParticles(type, x, y, hue) {
-  if (type === 'grow') {
-    for (let i = 0; i < 10; i++) {
-      const angle = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 0.7;
-      const speed = 60 + Math.random() * 80;
-      particles.push({
-        x, y,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed,
-        life: 0.4 + Math.random() * 0.2,
-        maxLife: 0.6,
-        hue: hue + (Math.random() - 0.5) * 30,
-        sat: 60, lig: 60,
-        r: 2 + Math.random() * 2,
-        type: 'ash',
-      });
-    }
-  } else if (type === 'bloom') {
-    for (let i = 0; i < 42; i++) {
-      const angle = (i / 42) * Math.PI * 2 + Math.random() * 0.3;
-      const speed = 100 + Math.random() * 160;
-      particles.push({
-        x, y,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed,
-        life: 0.6 + Math.random() * 0.4,
-        maxLife: 1.0,
-        hue: (hue + i * 8) % 360,
-        sat: 90, lig: 65,
-        r: 3 + Math.random() * 3,
-        type: 'spark',
-      });
-    }
-  } else if (type === 'death') {
-    for (let i = 0; i < 60; i++) {
-      const angle = Math.random() * Math.PI * 2;
-      const speed = 80 + Math.random() * 200;
-      const falling = Math.random() > 0.5;
-      particles.push({
-        x, y,
-        vx: Math.cos(angle) * speed,
-        vy: falling
-          ? Math.abs(Math.sin(angle) * speed) + 40
-          : Math.sin(angle) * speed,
-        life: 0.7 + Math.random() * 0.6,
-        maxLife: 1.3,
-        hue: 10 + Math.random() * 40,
-        sat: 90, lig: 55,
-        r: 3 + Math.random() * 4,
-        type: 'ember',
-      });
-    }
+  deathSurvivedCracks = cracks - 1;
+  deathTimer = DEATH_WAIT;
+  ringShards();
+  lavaFlood = 0;
+  if (sessionBestChain > bestChain) {
+    bestChain = sessionBestChain;
+    localStorage.setItem('lbChain', bestChain);
   }
 }
 
-// ── Rendering ──────────────────────────────────────────────────────────────
-function drawRoundRect(x, y, w, h, r) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.lineTo(x + w - r, y);
-  ctx.arcTo(x + w, y, x + w, y + r, r);
-  ctx.lineTo(x + w, y + h - r);
-  ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
-  ctx.lineTo(x + r, y + h);
-  ctx.arcTo(x, y + h, x, y + h - r, r);
-  ctx.lineTo(x, y + r);
-  ctx.arcTo(x, y, x + r, y, r);
-  ctx.closePath();
-}
-
-function renderFrame(time) {
-  // Background
-  ctx.clearRect(0, 0, W, H);
-
-  // Ground glow
-  const grd = ctx.createRadialGradient(W / 2, H, 0, W / 2, H, W);
-  grd.addColorStop(0, '#5c1500cc');
-  grd.addColorStop(1, '#00000000');
-  ctx.fillStyle = grd;
-  ctx.fillRect(0, 0, W, H);
-
-  const visibleBandCount = state === 'playing' ? (score >= 28 ? 3 : score >= 12 ? 2 : 1) : 1;
-
-  // Lava bands (visual)
-  for (let i = 0; i < visibleBandCount; i++) {
-    const b = bands[i];
-    const sway = Math.sin(time * b.omega + b.phase) * b.amp;
-    const cx2   = W / 2 + sway;
-    const halfT = b.thickness / 2 + 6;
-
-    // Glow
-    const lg = ctx.createLinearGradient(0, b.y - halfT - 8, 0, b.y + halfT + 8);
-    lg.addColorStop(0, '#ff220000');
-    lg.addColorStop(0.3, '#ff440088');
-    lg.addColorStop(0.5, '#ff6600cc');
-    lg.addColorStop(0.7, '#ff440088');
-    lg.addColorStop(1, '#ff220000');
-    ctx.fillStyle = lg;
-    ctx.fillRect(0, b.y - halfT - 8, W, halfT * 2 + 16);
-
-    // Core lava
-    const lg2 = ctx.createLinearGradient(0, b.y - halfT, 0, b.y + halfT);
-    lg2.addColorStop(0, '#ff8800');
-    lg2.addColorStop(0.4, '#ff4400');
-    lg2.addColorStop(0.6, '#ff2200');
-    lg2.addColorStop(1, '#cc1100');
-    ctx.fillStyle = lg2;
-    ctx.fillRect(0, b.y - halfT + 6, W, halfT * 2 - 12);
-
-    // Lava surface shimmer
-    ctx.globalAlpha = 0.5 + 0.3 * Math.sin(time * 3.5 + i);
-    ctx.fillStyle = '#ffaa44';
-    ctx.fillRect(0, b.y - halfT + 6, W, 3);
-    ctx.globalAlpha = 1;
-  }
-
-  // Ring
-  if (ring && ring.alive) {
-    const ringAlpha = 0.5 + 0.5 * Math.sin(time * 6);
-    ctx.save();
-    ctx.globalAlpha = ringAlpha;
-
-    // Outer ring
-    ctx.beginPath();
-    ctx.arc(W / 2, ring.y, ring.radius, 0, Math.PI * 2);
-    ctx.strokeStyle = `hsl(${ring.hue}, 100%, 65%)`;
-    ctx.lineWidth = 3;
-    ctx.stroke();
-
-    // Inner window marker
-    ctx.beginPath();
-    ctx.arc(W / 2, ring.y, ring.window * 2, 0, Math.PI * 2);
-    ctx.strokeStyle = `hsl(${ring.hue}, 100%, 80%)`;
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    // Glow fill
-    const rg = ctx.createRadialGradient(W / 2, ring.y, 0, W / 2, ring.y, ring.radius);
-    rg.addColorStop(0, `hsla(${ring.hue}, 100%, 70%, 0.15)`);
-    rg.addColorStop(1, `hsla(${ring.hue}, 100%, 60%, 0)`);
-    ctx.fillStyle = rg;
-    ctx.beginPath();
-    ctx.arc(W / 2, ring.y, ring.radius, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.restore();
-  }
-
-  // Stem
-  for (let i = 0; i < stem.length; i++) {
-    const seg = stem[i];
-    const x   = seg.x - SEG_W / 2;
-    const y   = seg.y - SEG_W / 2;
-
-    // Glow
-    ctx.shadowColor = `hsl(${seg.hue}, 80%, 50%)`;
-    ctx.shadowBlur  = 10;
-
-    const c1 = `hsl(${seg.hue}, 75%, 55%)`;
-    const c2 = `hsl(${(seg.hue + 30) % 360}, 80%, 40%)`;
-    const sg  = ctx.createLinearGradient(seg.x - SEG_W / 2, 0, seg.x + SEG_W / 2, 0);
-    sg.addColorStop(0, c2);
-    sg.addColorStop(0.5, c1);
-    sg.addColorStop(1, c2);
-    ctx.fillStyle = sg;
-    drawRoundRect(x, y, SEG_W, SEG_W, SEG_R);
-    ctx.fill();
-  }
-  ctx.shadowBlur = 0;
-  ctx.shadowColor = 'transparent';
-
-  // Tip pulse
-  if (stem.length > 0) {
-    const tip   = stem[stem.length - 1];
-    const pulse = 0.5 + 0.5 * Math.sin(time * 5);
-    ctx.beginPath();
-    ctx.arc(tip.x, tip.y, SEG_W / 2 + 4 + pulse * 4, 0, Math.PI * 2);
-    ctx.strokeStyle = `hsla(${tip.hue}, 100%, 70%, ${0.4 + 0.4 * pulse})`;
-    ctx.lineWidth = 2;
-    ctx.stroke();
-  }
-
-  // Base / root
-  {
-    const bx = W / 2;
-    const by = baseY + 8;
-    const rg  = ctx.createRadialGradient(bx, by, 0, bx, by, 28);
-    rg.addColorStop(0, '#ff6600cc');
-    rg.addColorStop(0.5, '#cc220066');
-    rg.addColorStop(1, '#00000000');
-    ctx.fillStyle = rg;
-    ctx.beginPath();
-    ctx.ellipse(bx, by, 28, 12, 0, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // Particles
-  for (const p of particles) {
-    const alpha = Math.max(0, p.life / p.maxLife);
-    ctx.globalAlpha = alpha;
-    ctx.fillStyle = `hsl(${p.hue}, ${p.sat}%, ${p.lig}%)`;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, p.r * alpha, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.globalAlpha = 1;
-}
-
-// ── HUD update ─────────────────────────────────────────────────────────────
-function updateHUD() {
-  hudScore.textContent = score;
-  hudBest.textContent  = best;
-  if (combo > 0) {
-    comboHud.textContent = 'x' + comboMult(combo);
-    comboHud.style.opacity = '1';
-  } else {
-    comboHud.style.opacity = '0';
+// ── PARTICLES ─────────────────────────────────────────────────────
+function spawnParticles(x, y, color, n, big) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * PI2;
+    const s = big ? 2 + Math.random() * 4 : 1 + Math.random() * 2;
+    particles.push({ x, y,
+      vx: Math.cos(a)*s, vy: Math.sin(a)*s,
+      r:  big ? 2 + Math.random()*3 : 1 + Math.random()*2,
+      life: 1.0, decay: big ? 0.022 : 0.03, color, grav: 0 });
   }
 }
 
-// ── Panel management ───────────────────────────────────────────────────────
-function showPanel(which) {
-  startPanel.style.display    = (which === 'start')    ? '' : 'none';
-  gameoverPanel.style.display = (which === 'gameover') ? '' : 'none';
-  shareMsg.textContent = '';
-
-  if (which === 'gameover') {
-    goScore.textContent = score;
-    goBest.textContent  = 'Best: ' + best;
-    goBlooms.textContent = 'Blooms: ' + blooms;
-  }
-}
-showPanel('start');
-hudBest.textContent = best;
-
-// ── Share ──────────────────────────────────────────────────────────────────
-function doShare() {
-  const text = `🌋 Lava Bloom - Score: ${score} | Blooms: ${blooms}\nPlay free at https://balinti.github.io/lava-bloom/`;
-  if (navigator.share) {
-    navigator.share({ title: 'Lava Bloom', text, url: 'https://balinti.github.io/lava-bloom/' })
-      .then(() => { shareMsg.textContent = 'Shared!'; })
-      .catch(() => {});
-  } else {
-    navigator.clipboard.writeText(text).then(() => {
-      shareMsg.textContent = 'Link copied!';
-      setTimeout(() => { shareMsg.textContent = ''; }, 2000);
-    }).catch(() => {
-      shareMsg.textContent = 'https://balinti.github.io/lava-bloom/';
-    });
+function healParticles() {
+  for (let i = 0; i < 14; i++) {
+    const a = (i / 14) * PI2;
+    particles.push({ x: RX + Math.cos(a)*RING_R, y: RY + Math.sin(a)*RING_R,
+      vx: Math.cos(a)*2, vy: Math.sin(a)*2 - 1,
+      r: 2 + Math.random()*2, life: 1.0, decay: 0.025, color: '#88FF88', grav: 0 });
   }
 }
 
-// ── Main loop ──────────────────────────────────────────────────────────────
-function loop(ts) {
-  requestAnimationFrame(loop);
-
-  const now = ts / 1000;
-  let dt = lastTime === null ? 0 : now - lastTime;
-  lastTime = now;
-  dt = Math.min(dt, DT_CAP);
-
-  // Hit stop
-  if (hitStop > 0) {
-    hitStop -= dt;
-    // Still draw, just don't update simulation
-    const sx = shake.t < shake.dur
-      ? (Math.random() - 0.5) * shake.amp * (1 - shake.t / shake.dur)
-      : 0;
-    const sy = shake.t < shake.dur
-      ? (Math.random() - 0.5) * shake.amp * (1 - shake.t / shake.dur)
-      : 0;
-    ctx.save();
-    ctx.translate(sx, sy);
-    renderFrame(now);
-    ctx.restore();
-    return;
+function dropShards(x, y, color) {
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * PI2;
+    particles.push({ x, y,
+      vx: Math.cos(a)*(2+Math.random()*3), vy: Math.sin(a)*(2+Math.random()*3),
+      r: 3 + Math.random()*3, life: 1.0, decay: 0.018, color, grav: 0.12 });
   }
+}
+
+function ringShards() {
+  for (let i = 0; i < 40; i++) {
+    const a = Math.random() * PI2;
+    const r = RING_R * (0.7 + Math.random() * 0.6);
+    particles.push({ x: RX + Math.cos(a)*r, y: RY + Math.sin(a)*r,
+      vx: Math.cos(a)*(3+Math.random()*5), vy: Math.sin(a)*(3+Math.random()*5),
+      r: 4 + Math.random()*6, life: 1.0, decay: 0.012,
+      color: SEG_COLORS[i % numSegments], grav: 0.18, glow: true });
+  }
+}
+
+// ── SHAKE ─────────────────────────────────────────────────────────
+function applyShake(mag, frames) { shakeMag = mag; shakeFrames = frames; }
+
+// ── UPDATE ────────────────────────────────────────────────────────
+let lastTs = 0;
+
+function update(ts) {
+  const dt = Math.min((ts - lastTs) / 1000, 0.05);
+  lastTs = ts;
+  vigT += dt;
+
+  if (shakeFrames > 0) {
+    shakeX = (Math.random()-.5) * shakeMag * 2;
+    shakeY = (Math.random()-.5) * shakeMag * 2;
+    shakeFrames--;
+  } else { shakeX = shakeY = 0; }
 
   if (state === 'playing') {
-    tapTimer    += dt;
-    timePlaying += dt;
+    // ring rotation + ghost
+    ringGhosts.push(ringAngle);
+    if (ringGhosts.length > 10) ringGhosts.shift();
+    ringAngle += spinDir * spinSpeed;
 
-    // Update bands (visual sway only — collision is tap-time)
-    // bands already hold their fixed y positions; omega/phase used in render
+    // segment flare decay
+    for (let i = 0; i < numSegments; i++) {
+      if (segFlare[i] > 0) segFlare[i] = Math.max(0, segFlare[i] - dt*3.0);
+      if (segFlare[i] < 0) segFlare[i] = Math.min(0, segFlare[i] + dt*2.0);
+    }
+    if (newSegFlash > 0) newSegFlash -= dt;
 
-    // Update particles
-    for (let i = particles.length - 1; i >= 0; i--) {
-      const p = particles[i];
-      p.vy  += GRAV * dt;
-      p.x   += p.vx * dt;
-      p.y   += p.vy * dt;
-      p.life -= dt;
-      if (p.life <= 0) particles.splice(i, 1);
+    // spawn drops
+    dropTimer += dt;
+    if (dropTimer >= dropInterval) {
+      dropTimer = 0;
+      const d = getDiff(score);
+      if (d.dual && score >= 60) {
+        spawnDrop(-6);
+        spawnDrop(6);
+      } else {
+        spawnDrop();
+      }
     }
 
-    // Screen shake
-    if (shake.t < shake.dur) shake.t += dt;
-  } else {
-    // Still animate particles in gameover
-    for (let i = particles.length - 1; i >= 0; i--) {
-      const p = particles[i];
-      p.vy  += GRAV * dt;
-      p.x   += p.vx * dt;
-      p.y   += p.vy * dt;
-      p.life -= dt;
-      if (p.life <= 0) particles.splice(i, 1);
+    // update drops
+    const catchY   = RY - RING_R;
+    const startAbsY = -20;
+    for (let i = drops.length - 1; i >= 0; i--) {
+      const d = drops[i];
+      if (d.done) { drops.splice(i, 1); continue; }
+      d.y += d.speed;
+      const totalDist = catchY - startAbsY;
+      const bloomStart = startAbsY + totalDist * 0.8;
+      d.bloom = d.y >= bloomStart;
+      if (d.bloom) d.bloomT += dt * 9;
+
+      if (d.y >= catchY - 3) { catchDrop(d); }
+      if (!d.done && d.y > catchY + 20) {
+        // auto-miss
+        if (freeAbsorbs > 0) { freeAbsorbs--; d.done = true; continue; }
+        consecutiveBloom = 0;
+        addCrack(d);
+        dropShards(d.x, catchY, d.color);
+        applyShake(6, 8);
+        for (let j = 0; j < numSegments; j++) segFlare[j] = -0.5;
+        d.done = true;
+      }
     }
-    if (shake.t < shake.dur) shake.t += dt;
   }
 
-  // Screen shake transform
-  let sx = 0, sy = 0;
-  if (shake.t < shake.dur) {
-    const frac = 1 - shake.t / shake.dur;
-    sx = (Math.random() - 0.5) * shake.amp * frac;
-    sy = (Math.random() - 0.5) * shake.amp * frac;
+  if (state === 'gameover') {
+    ringAngle += spinDir * spinSpeed * 0.25;
+    lavaFlood = Math.min(1, lavaFlood + dt * 0.6);
+    if (deathTimer > 0) deathTimer -= dt;
   }
+
+  // particles
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx; p.y += p.vy;
+    if (p.grav) p.vy += p.grav;
+    p.life -= p.decay;
+    if (p.life <= 0) particles.splice(i, 1);
+  }
+  for (let i = scoreTexts.length - 1; i >= 0; i--) {
+    const t = scoreTexts[i];
+    t.y += t.vy; t.life -= 0.025;
+    if (t.life <= 0) scoreTexts.splice(i, 1);
+  }
+}
+
+// ── DRAW HELPERS ──────────────────────────────────────────────────
+function hexToRgb(h) {
+  return [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)];
+}
+function lerpColor(h1, h2, t) {
+  const [r1,g1,b1]=hexToRgb(h1), [r2,g2,b2]=hexToRgb(h2);
+  return `rgb(${Math.round(r1+(r2-r1)*t)},${Math.round(g1+(g2-g1)*t)},${Math.round(b1+(b2-b1)*t)})`;
+}
+function darkenHex(h, f) {
+  const [r,g,b]=hexToRgb(h);
+  return `rgb(${Math.round(r*f)},${Math.round(g*f)},${Math.round(b*f)})`;
+}
+
+function drawSegment(idx, angle, total, flare) {
+  const sw   = PI2 / total;
+  const gap  = 0.05;
+  const sa   = angle + idx * sw + gap;
+  const ea   = angle + (idx+1) * sw - gap;
+  const col  = SEG_COLORS[idx];
+  const sat  = 1 - cracks * 0.27;
 
   ctx.save();
-  ctx.translate(sx, sy);
-  renderFrame(now);
+
+  const mx = RX + Math.cos((sa+ea)/2)*RING_R;
+  const my = RY + Math.sin((sa+ea)/2)*RING_R;
+  const grad = ctx.createLinearGradient(
+    RX + Math.cos(sa)*RING_R, RY + Math.sin(sa)*RING_R,
+    mx, my
+  );
+
+  if (flare > 0) {
+    const light = lerpColor(col, '#FFFFFF', flare * 0.7);
+    grad.addColorStop(0, darkenHex(col, 0.5));
+    grad.addColorStop(0.5, light);
+    grad.addColorStop(1, darkenHex(col, 0.5));
+  } else if (flare < 0) {
+    const red = lerpColor(col, '#FF0000', Math.abs(flare)*0.8);
+    grad.addColorStop(0, darkenHex('#FF0000', 0.4));
+    grad.addColorStop(0.5, red);
+    grad.addColorStop(1, darkenHex('#FF0000', 0.4));
+  } else {
+    grad.addColorStop(0, darkenHex(col, 0.45));
+    grad.addColorStop(0.5, col);
+    grad.addColorStop(1, darkenHex(col, 0.45));
+  }
+
+  ctx.beginPath();
+  ctx.arc(RX, RY, RING_R + RING_W/2, sa, ea);
+  ctx.arc(RX, RY, RING_R - RING_W/2, ea, sa, true);
+  ctx.closePath();
+
+  if (sat < 1 && cracks > 0) ctx.filter = `saturate(${Math.max(5,sat*100)}%)`;
+  ctx.fillStyle = grad;
+  ctx.fill();
+  ctx.filter = 'none';
+
+  // glow on active segment
+  if (idx === segAtAng(CATCH_ANG) && state === 'playing') {
+    ctx.beginPath();
+    ctx.arc(RX, RY, RING_R + RING_W/2, sa, ea);
+    ctx.arc(RX, RY, RING_R - RING_W/2, ea, sa, true);
+    ctx.closePath();
+    ctx.strokeStyle = col;
+    ctx.lineWidth   = 2;
+    ctx.shadowColor = col;
+    ctx.shadowBlur  = 20;
+    ctx.globalAlpha = 0.45 + 0.35*Math.sin(vigT*4);
+    ctx.stroke();
+    ctx.shadowBlur  = 0;
+    ctx.globalAlpha = 1;
+  }
   ctx.restore();
 }
 
-// Init bands for start screen
-baseY = 1; // will be set properly in initGame
-// For start screen pre-render, create placeholder
-{
-  baseY = (wrap.clientHeight || 750) - BASE_MARGIN;
-  const d = getDifficulty(0, 0);
-  bands = buildBands(d);
-  stem  = [{ x: (wrap.clientWidth || 420) / 2, y: baseY, hue: 120 }];
-  for (let i = 1; i < 4; i++) {
-    stem.push({ x: stem[0].x, y: baseY - i * SEG_STEP, hue: 120 + i * 15 });
-  }
-  tipY = stem[stem.length - 1].y;
-  particles = [];
-  score = 0; combo = 0; blooms = 0;
-  ring  = null;
+function drawRing(angle) {
+  for (let i = 0; i < numSegments; i++) drawSegment(i, angle, numSegments, segFlare[i]);
+  // outer/inner ring border
+  ctx.beginPath();
+  ctx.arc(RX, RY, RING_R + RING_W/2 + 2, 0, PI2);
+  ctx.strokeStyle = 'rgba(255,160,40,0.12)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(RX, RY, RING_R - RING_W/2 - 2, 0, PI2);
+  ctx.stroke();
 }
 
-requestAnimationFrame(loop);
+// ── DRAW ──────────────────────────────────────────────────────────
+function draw() {
+  ctx.save();
+  ctx.translate(shakeX, shakeY);
 
-})();
+  // bg
+  ctx.fillStyle = '#0A0005';
+  ctx.fillRect(-shakeX, -shakeY, W, H);
+
+  // ambient vignette
+  const va = 0.04 + 0.1*(0.5 + 0.5*Math.sin(vigT*Math.PI));
+  const vg = ctx.createRadialGradient(RX,RY,RING_R*0.4, RX,RY,W*0.85);
+  vg.addColorStop(0, 'rgba(0,0,0,0)');
+  vg.addColorStop(1, `rgba(200,70,0,${va})`);
+  ctx.fillStyle = vg; ctx.fillRect(-shakeX,-shakeY,W,H);
+
+  // lava flood (gameover)
+  if (state === 'gameover') {
+    const fy = H - lavaFlood * (H + 80);
+    const lg = ctx.createLinearGradient(0, fy, 0, H);
+    lg.addColorStop(0, 'rgba(255,90,0,0.65)');
+    lg.addColorStop(1, 'rgba(255,20,0,0.92)');
+    ctx.fillStyle = lg;
+    ctx.fillRect(0, fy, W, H - fy + 80);
+  }
+
+  // ghost trail
+  for (let g = 0; g < ringGhosts.length; g++) {
+    ctx.globalAlpha = (g / ringGhosts.length) * 0.07;
+    for (let i = 0; i < numSegments; i++) {
+      const sw = PI2/numSegments, gap=0.05;
+      ctx.beginPath();
+      ctx.arc(RX,RY,RING_R+RING_W/2, ringGhosts[g]+i*sw+gap, ringGhosts[g]+(i+1)*sw-gap);
+      ctx.arc(RX,RY,RING_R-RING_W/2, ringGhosts[g]+(i+1)*sw-gap, ringGhosts[g]+i*sw+gap, true);
+      ctx.closePath(); ctx.fillStyle=SEG_COLORS[i]; ctx.fill();
+    }
+  }
+  ctx.globalAlpha = 1;
+
+  // ring (hide on death anim start)
+  if (state !== 'gameover' || deathTimer > DEATH_WAIT - 0.25) drawRing(ringAngle);
+
+  // crack lines
+  for (const cl of crackLines) {
+    ctx.beginPath();
+    ctx.moveTo(cl.x1, cl.y1);
+    ctx.quadraticCurveTo(cl.cx, cl.cy, cl.x2, cl.y2);
+    ctx.strokeStyle = `rgba(255,110,0,${0.65+0.3*Math.sin(vigT*6)})`;
+    ctx.lineWidth   = 2.5;
+    ctx.shadowColor = '#FF5500';
+    ctx.shadowBlur  = 10;
+    ctx.stroke();
+    ctx.shadowBlur  = 0;
+  }
+
+  // catch indicator arrow
+  if (state === 'playing') {
+    const at   = segAtAng(CATCH_ANG);
+    const iy   = RY - RING_R - RING_W - 9;
+    ctx.fillStyle   = SEG_COLORS[at];
+    ctx.globalAlpha = 0.55 + 0.45*Math.sin(vigT*5);
+    ctx.beginPath();
+    ctx.moveTo(RX, iy - 8);
+    ctx.lineTo(RX - 7, iy + 1);
+    ctx.lineTo(RX + 7, iy + 1);
+    ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  // drops
+  for (const d of drops) {
+    if (d.done) continue;
+    let r = d.r;
+    if (d.bloom) r *= 1 + 0.22*Math.sin(d.bloomT);
+    ctx.beginPath();
+    ctx.arc(d.x, d.y, r, 0, PI2);
+    ctx.fillStyle   = d.color;
+    ctx.shadowColor = d.color;
+    ctx.shadowBlur  = 16;
+    ctx.fill();
+    ctx.shadowBlur  = 0;
+    if (d.bloom) {
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, r + 7, 0, PI2);
+      ctx.strokeStyle = d.color;
+      ctx.lineWidth   = 2;
+      ctx.globalAlpha = 0.35*(0.5+0.5*Math.sin(d.bloomT));
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  // particles
+  for (const p of particles) {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, Math.max(0.5, p.r*p.life), 0, PI2);
+    ctx.fillStyle   = p.color;
+    ctx.globalAlpha = p.life;
+    if (p.glow) { ctx.shadowColor=p.color; ctx.shadowBlur=10; }
+    ctx.fill();
+    ctx.shadowBlur  = 0;
+    ctx.globalAlpha = 1;
+  }
+
+  // score texts
+  ctx.textAlign = 'center';
+  for (const t of scoreTexts) {
+    const sz = Math.round(14 + (1-t.life)*10);
+    ctx.font        = `bold ${sz}px 'Courier New'`;
+    ctx.fillStyle   = t.color;
+    ctx.globalAlpha = t.life;
+    ctx.fillText(t.pts === 2 ? 'BLOOM x2' : '+1', t.x, t.y);
+    ctx.globalAlpha = 1;
+  }
+
+  // new segment flash
+  if (newSegFlash > 0 && state === 'playing') {
+    ctx.textAlign   = 'center';
+    ctx.font        = 'bold 17px Courier New';
+    ctx.fillStyle   = newSegColor;
+    ctx.globalAlpha = Math.min(1, newSegFlash);
+    ctx.shadowColor = newSegColor; ctx.shadowBlur = 12;
+    ctx.fillText('NEW SEGMENT: ' + SEG_NAMES[numSegments-1], RX, RY + RING_R + 44);
+    ctx.shadowBlur  = 0; ctx.globalAlpha = 1;
+  }
+
+  // ── HUD ──
+  if (state === 'playing') {
+    ctx.textAlign = 'left';
+    ctx.font      = 'bold 24px Courier New';
+    ctx.fillStyle = '#FFA040';
+    ctx.fillText(score, 16, 38);
+    ctx.font      = '13px Courier New';
+    ctx.fillStyle = '#775533';
+    ctx.fillText('BEST ' + hiScore, 16, 56);
+
+    if (consecutiveBloom >= 2) {
+      ctx.textAlign = 'center';
+      ctx.font      = 'bold 15px Courier New';
+      ctx.fillStyle = '#FFD700';
+      ctx.shadowColor='#FFD700'; ctx.shadowBlur=8;
+      ctx.fillText('CHAIN ×' + consecutiveBloom, RX, 28);
+      ctx.shadowBlur=0;
+    }
+
+    // crack dots
+    for (let i = 0; i < MAX_CRACKS; i++) {
+      ctx.beginPath();
+      ctx.arc(W - 20 - i*22, 32, 8, 0, PI2);
+      ctx.fillStyle   = i < cracks ? '#FF4400' : '#2A1A00';
+      ctx.fill();
+      ctx.strokeStyle = i < cracks ? '#FF7700' : '#5A3000';
+      ctx.lineWidth   = 1.5; ctx.stroke();
+    }
+
+    ctx.textAlign = 'right';
+    ctx.font      = '16px Courier New';
+    ctx.fillStyle = '#AA6633';
+    ctx.fillText(spinDir > 0 ? '↻' : '↺', W - 14, 58);
+
+    if (score < 5 && firstRun) {
+      ctx.textAlign = 'center';
+      ctx.font      = '13px Courier New';
+      ctx.fillStyle = 'rgba(255,150,70,0.65)';
+      ctx.fillText('TAP TO REVERSE SPIN', RX, H - 100);
+    }
+  }
+
+  // ── START SCREEN ──
+  if (state === 'start') {
+    drawRing(ringAngle);
+    ringAngle += 0.009;
+
+    ctx.textAlign = 'center';
+    ctx.font      = 'bold 42px Courier New';
+    ctx.fillStyle = '#FF3322'; ctx.shadowColor='#FF3322'; ctx.shadowBlur=22;
+    ctx.fillText('LAVA', RX, RY - 68);
+    ctx.fillStyle = '#FF8833';
+    ctx.fillText('BLOOM', RX, RY - 22);
+    ctx.shadowBlur = 0;
+
+    ctx.font      = '14px Courier New';
+    ctx.fillStyle = '#AA7744';
+    ctx.fillText('tap to reverse the ring spin', RX, RY + 32);
+    ctx.fillText('match drop color at 12 o\'clock', RX, RY + 52);
+    ctx.fillText('3 cracks = ring shatters', RX, RY + 72);
+
+    ctx.font      = 'bold 17px Courier New';
+    ctx.fillStyle = '#FF6622';
+    ctx.globalAlpha = 0.55 + 0.45*Math.sin(vigT*3);
+    ctx.fillText('TAP TO START', RX, RY + 112);
+    ctx.globalAlpha = 1;
+
+    if (hiScore > 0) {
+      ctx.font='13px Courier New'; ctx.fillStyle='#664433';
+      ctx.fillText('BEST: ' + hiScore, RX, RY + 136);
+    }
+  }
+
+  // ── GAME OVER SCREEN ──
+  if (state === 'gameover') {
+    ctx.textAlign = 'center';
+    const sy = RY - 50;
+
+    // chromatic aberration
+    ctx.font      = 'bold 40px Courier New';
+    ctx.globalAlpha = 0.45;
+    ctx.fillStyle = '#FF0000'; ctx.fillText('SHATTERED', RX+3, sy+2);
+    ctx.fillStyle = '#0000EE'; ctx.fillText('SHATTERED', RX-3, sy-2);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#FF9944'; ctx.fillText('SHATTERED', RX, sy);
+
+    ctx.font      = 'bold 34px Courier New';
+    ctx.fillStyle = '#FFA040';
+    ctx.fillText(score, RX, sy + 52);
+
+    ctx.font      = '14px Courier New';
+    ctx.fillStyle = '#886644';
+    ctx.fillText(deathSurvivedCracks + ' crack' + (deathSurvivedCracks !== 1 ? 's' : '') + ' survived', RX, sy + 80);
+    ctx.fillText('BEST: ' + hiScore, RX, sy + 100);
+
+    if (sessionBestChain > 0) {
+      ctx.fillStyle = '#FFD700';
+      ctx.fillText('BEST BLOOM CHAIN: ' + sessionBestChain, RX, sy + 122);
+    }
+
+    if (deathTimer <= 0) {
+      ctx.font      = 'bold 18px Courier New';
+      ctx.fillStyle = '#FF6622';
+      ctx.globalAlpha = 0.55 + 0.45*Math.sin(vigT*4);
+      ctx.fillText('[ PLAY AGAIN ]', RX, sy + 162);
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  ctx.restore();
+}
+
+// ── LOOP ──────────────────────────────────────────────────────────
+function loop(ts) {
+  update(ts);
+  draw();
+  requestAnimationFrame(loop);
+}
+
+loadScores();
+requestAnimationFrame(loop);
 </script>
 </body>
 </html>
